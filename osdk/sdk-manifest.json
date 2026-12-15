@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-open-kyber-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiOpenKyber",
+  "ontologySha256": "d3aa1dea347a262398a66d50de0c26803823060acb246b6e9200318f9f3fd497",
+  "ontologyMetadataSha256": "5cf72937ed080d50aee41fe6b6bc30d143e06b34292c9b55e0587fb46236a51e",
+  "sdkTreeSha256": "9acc79f3dd4e0020d13416110fffa0c60ab6b9ef9f1e115d5ae66c0290395c61",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "68244e5222865bfd319453d19e812a65e58fba5ae3b14f308b44e2f821f5f6c3"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "bc8026bd74c43a57f0abb2eddf0f549e4de0d5abedbdc32826c792bf84964766"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "00456c4a5c70161910e63cdf7ade1c79b9c783306aecc03acddceeadf7a06f3a"
+    },
+    {
+      "path": "sdk/ontology/actions/activateIsicIndustryPack.ts",
+      "sha256": "d27ac7939d9d0fd7759893841faee80ab1bed57a993485a3dd9eb12973bc3cc9"
+    },
+    {
+      "path": "sdk/ontology/actions/assertDatomFact.ts",
+      "sha256": "83b340dfe5fb0c13b7802f2f02dc634c5ec9516a8d6ae9e918ce7cfa598d5dfa"
+    },
+    {
+      "path": "sdk/ontology/actions/buildWasmCoreArtifact.ts",
+      "sha256": "76569f7bb6080530f56304a560f6ae3fa2c5e12df7e0a461f5c86e7f38a7e6a6"
+    },
+    {
+      "path": "sdk/ontology/actions/deployAppviewWorker.ts",
+      "sha256": "203faf5a47ac55790ee049e00506b03a2802d546e9361c51d98472f447d5006d"
+    },
+    {
+      "path": "sdk/ontology/actions/postBalancedJournalEntry.ts",
+      "sha256": "8e3b1b775bf0fc24638c58e290e9d23c645538ef1d7eeff3b84f682c486f1fde"
+    },
+    {
+      "path": "sdk/ontology/actions/runKotobaModuleTests.ts",
+      "sha256": "5ece6edc593d9a5977a95e5b4b0cae787184b186adad88172225ebb6c812bf6b"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "29270baed266057403b1da73424d55e1c55beebdaff21ab1a8853e05d2c6953b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "ee34ff220dcb79c7c1ed48b5f18e0307b42f8583b180886301738ceb29212a45"
+    },
+    {
+      "path": "sdk/ontology/objects/AppviewWorker.ts",
+      "sha256": "a89dc4bb9ad8e8c1f098b4a7fdf9413e0b90fea2468371ee1af5fa811a71978a"
+    },
+    {
+      "path": "sdk/ontology/objects/DatomFact.ts",
+      "sha256": "d8cd069dac1441acf608ee468dac98bc4efc667ffeea83ee5e2d769fb6125045"
+    },
+    {
+      "path": "sdk/ontology/objects/IsicIndustryPack.ts",
+      "sha256": "47f389638fe3ba32d0c6f71821e4d0276f18a77e2f8caff495e2cbf2bf8b008f"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaModule.ts",
+      "sha256": "6958c483a842f964d647d7fe03e0976bb63cb7b07b2300fc9cc086fad380ea22"
+    },
+    {
+      "path": "sdk/ontology/objects/LedgerPosting.ts",
+      "sha256": "87551f40255a7e19c443442415c1c405dd9e1acc3c842b9b728c40cf6e51cffb"
+    },
+    {
+      "path": "sdk/ontology/objects/WasmCoreArtifact.ts",
+      "sha256": "13819d05deb85d7a25533bc588c8233d73a1b94f81b14a3c454269f8ca0b8114"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
