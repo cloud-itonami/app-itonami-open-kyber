@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-open-kyber under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,47 +128,24 @@ export const objDatomFact = defineObject({
   apiName: "DatomFact",
   displayName: "Datom Fact",
   pluralDisplayName: "Datom Facts",
-  description: "A single content-addressed EAVT assertion in the kotoba Datom log — the canonical state of the ERP, never edited, only superseded by new facts.",
+  description: "A single content-addressed EAVT fact in the kotoba Datom log — the canonical, immutable state of the ERP. Corrections are new asserted facts, never edits.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    attribute: str(),
-    value: str(),
-    validFrom: ts(),
-    validTo: ts(),
-    txId: str(),
+    attributeKeyword: str(),
+    valueHash: str(),
+    assertedAt: ts(),
     retracted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objLedgerPosting = defineObject({
-  apiName: "LedgerPosting",
-  displayName: "Ledger Posting",
-  pluralDisplayName: "Ledger Postings",
-  description: "A double-entry posting in the kotoba GL, pairing debits and credits with exact-decimal amounts.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    journalEntryId: str(),
-    accountCode: str(),
-    debitAmount: dbl(),
-    creditAmount: dbl(),
-    postedAt: ts(),
-    balanced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    txId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,7 +155,7 @@ export const objIsicIndustryPack = defineObject({
   apiName: "IsicIndustryPack",
   displayName: "ISIC Industry Pack",
   pluralDisplayName: "ISIC Industry Packs",
-  description: "An ISIC Rev.4/5 industry classification bundle that tailors the chart of accounts and reporting templates for a specific industry vertical.",
+  description: "An ISIC Rev.4/Rev.5 industry classification pack that provides a tailored chart of accounts, tax rules, and APQC-aligned process categories for a specific industry vertical.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -142,61 +163,16 @@ export const objIsicIndustryPack = defineObject({
     entityId: str(),
     isicCode: str(),
     packName: str(),
-    chartOfAccounts: str(),
-    active: bool(),
-    lastSyncedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAppviewWorker = defineObject({
-  apiName: "AppviewWorker",
-  displayName: "Appview Worker",
-  pluralDisplayName: "Appview Workers",
-  description: "The ClojureScript Cloudflare Worker that serves the appview page and XRPC relay at kyb3rerp.etzhayyim.com.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    workerName: str(),
-    routeNamespace: str(),
-    language: str(),
-    deployedAt: ts(),
-    healthy: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotobaModule = defineObject({
-  apiName: "KotobaModule",
-  displayName: "Kotoba Module",
-  pluralDisplayName: "Kotoba Modules",
-  description: "A TypeScript domain module within the kotoba library (e.g. accounting, inventory-ledger, tax, close) that implements ERP business logic.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    moduleName: str(),
-    sourcePath: str(),
-    testCoverage: dbl(),
-    migrated: bool(),
-    lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activated: bool(),
+    activatedAt: ts(),
+    chartOfAccountsCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,152 +182,281 @@ export const objWasmCoreArtifact = defineObject({
   apiName: "WasmCoreArtifact",
   displayName: "WASM Core Artifact",
   pluralDisplayName: "WASM Core Artifacts",
-  description: "The Rust-compiled WebAssembly core (kyber-erp-core) providing hot-path ERP primitives callable from ClojureScript via clojurewasm.",
+  description: "A compiled WebAssembly artifact produced from the kotoba TypeScript ERP library, used as the execution core for the ClojureScript appview worker.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    crateName: str(),
-    witWorld: str(),
-    buildSha: str(),
-    binarySizeBytes: int(),
-    builtAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactDigest: str(),
+    buildTimestamp: ts(),
+    moduleCount: int(),
+    testPassRate: dbl(),
+    deployed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkPostingBelongsToDatom = defineLink({
-  apiName: "postingBelongsToDatom",
+export const objAppviewWorker = defineObject({
+  apiName: "AppviewWorker",
+  displayName: "Appview Worker",
+  pluralDisplayName: "Appview Workers",
+  description: "The Cloudflare Worker deployment that serves the open-kyber appview — a page and XRPC relay — built in ClojureScript per ADR-0001.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    workerName: str(),
+    deployedAt: ts(),
+    runtimeVersion: str(),
+    active: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objLedgerPosting = defineObject({
+  apiName: "LedgerPosting",
+  displayName: "Ledger Posting",
+  pluralDisplayName: "Ledger Postings",
+  description: "A balanced double-entry journal posting in the kotoba GL, with exact-decimal amounts and ISIC-aligned account codes.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    postingDate: ts(),
+    totalDebit: dbl(),
+    totalCredit: dbl(),
+    balanced: bool(),
+    currencyCode: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotobaModule = defineObject({
+  apiName: "KotobaModule",
+  displayName: "Kotoba Module",
+  pluralDisplayName: "Kotoba Modules",
+  description: "A single TypeScript module within the kotoba ERP library (e.g. accounting, inventory-ledger, tax, close), each with its own test suite and domain responsibility.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    moduleName: str(),
+    sourcePath: str(),
+    testCount: int(),
+    lastTestRun: ts(),
+    allTestsPassing: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkFactBelongsToPack = defineLink({
+  apiName: "factBelongsToPack",
   one: {
-    object: objLedgerPosting,
+    object: objDatomFact,
     metadata: {
-      apiName: "postingFacts",
-      displayName: "postingFacts",
-      pluralDisplayName: "postingFacts",
+      apiName: "facts",
+      displayName: "facts",
+      pluralDisplayName: "facts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDatomFact,
-    metadata: {
-      apiName: "posting",
-      displayName: "posting",
-      pluralDisplayName: "posting",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkIndustryPackGovernsPosting = defineLink({
-  apiName: "industryPackGovernsPosting",
-  one: {
     object: objIsicIndustryPack,
     metadata: {
-      apiName: "governedPostings",
-      displayName: "governedPostings",
-      pluralDisplayName: "governedPostings",
+      apiName: "pack",
+      displayName: "pack",
+      pluralDisplayName: "pack",
       visibility: "NORMAL",
     },
   },
-  toMany: {
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPostingBelongsToFact = defineLink({
+  apiName: "postingBelongsToFact",
+  one: {
     object: objLedgerPosting,
     metadata: {
-      apiName: "governingPack",
-      displayName: "governingPack",
-      pluralDisplayName: "governingPack",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkWorkerServesModule = defineLink({
-  apiName: "workerServesModule",
-  one: {
-    object: objAppviewWorker,
-    metadata: {
-      apiName: "servedModules",
-      displayName: "servedModules",
-      pluralDisplayName: "servedModules",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotobaModule,
-    metadata: {
-      apiName: "servingWorker",
-      displayName: "servingWorker",
-      pluralDisplayName: "servingWorker",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkModuleCallsWasmCore = defineLink({
-  apiName: "moduleCallsWasmCore",
-  one: {
-    object: objKotobaModule,
-    metadata: {
-      apiName: "wasmDependencies",
-      displayName: "wasmDependencies",
-      pluralDisplayName: "wasmDependencies",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWasmCoreArtifact,
-    metadata: {
-      apiName: "dependentModule",
-      displayName: "dependentModule",
-      pluralDisplayName: "dependentModule",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkWasmCoreBacksDatomLog = defineLink({
-  apiName: "wasmCoreBacksDatomLog",
-  one: {
-    object: objWasmCoreArtifact,
-    metadata: {
-      apiName: "backedFacts",
-      displayName: "backedFacts",
-      pluralDisplayName: "backedFacts",
+      apiName: "postings",
+      displayName: "postings",
+      pluralDisplayName: "postings",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDatomFact,
     metadata: {
-      apiName: "backingArtifact",
-      displayName: "backingArtifact",
-      pluralDisplayName: "backingArtifact",
+      apiName: "fact",
+      displayName: "fact",
+      pluralDisplayName: "fact",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionAssertDatomFact = defineCreateObjectAction({
-  objectType: objDatomFact,
-  apiName: "assert-datom-fact",
-  displayName: "Assert Datom Fact",
-  description: "Assert a new EAVT fact into the kotoba Datom log. Corrections are modelled as new facts, never edits.",
+export const linkArtifactDeployedToWorker = defineLink({
+  apiName: "artifactDeployedToWorker",
+  one: {
+    object: objWasmCoreArtifact,
+    metadata: {
+      apiName: "artifacts",
+      displayName: "artifacts",
+      pluralDisplayName: "artifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppviewWorker,
+    metadata: {
+      apiName: "worker",
+      displayName: "worker",
+      pluralDisplayName: "worker",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkModuleCompiledIntoArtifact = defineLink({
+  apiName: "moduleCompiledIntoArtifact",
+  one: {
+    object: objKotobaModule,
+    metadata: {
+      apiName: "modules",
+      displayName: "modules",
+      pluralDisplayName: "modules",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmCoreArtifact,
+    metadata: {
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPostingGovernedByPack = defineLink({
+  apiName: "postingGovernedByPack",
+  one: {
+    object: objLedgerPosting,
+    metadata: {
+      apiName: "postingsViaPostingGovernedByPack",
+      displayName: "postingsViaPostingGovernedByPack",
+      pluralDisplayName: "postingsViaPostingGovernedByPack",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIsicIndustryPack,
+    metadata: {
+      apiName: "packRef5",
+      displayName: "packRef5",
+      pluralDisplayName: "packRef5",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "openKyberErpToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "openKyberErpGovernedRecords",
+      displayName: "openKyberErpGovernedRecords",
+      pluralDisplayName: "openKyberErpGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDatomFact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "openKyberErpToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "openKyberErpDomainItems",
+      displayName: "openKyberErpDomainItems",
+      pluralDisplayName: "openKyberErpDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDatomFact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionActivateIsicIndustryPack = defineCreateObjectAction({
+  objectType: objIsicIndustryPack,
+  apiName: "activate-isic-industry-pack",
+  displayName: "Activate ISIC Industry Pack",
+  description: "Activates an ISIC industry pack for the tenant, applying its tailored chart of accounts and tax rules. Sets activated=true and records activatedAt.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    attribute: reqStr(),
-    value: reqStr(),
-    validFrom: reqTs(),
+    isicCode: reqStr(),
+    packName: reqStr(),
+    activated: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,70 +469,13 @@ export const actionPostBalancedJournalEntry = defineCreateObjectAction({
   objectType: objLedgerPosting,
   apiName: "post-balanced-journal-entry",
   displayName: "Post Balanced Journal Entry",
-  description: "Create a new journal entry with paired debit/credit postings, enforcing exact-decimal balance.",
+  description: "Creates a new balanced double-entry posting in the GL. Validates that totalDebit equals totalCredit before asserting the fact into the Datom log.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    journalEntryId: reqStr(),
-    accountCode: reqStr(),
-    debitAmount: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateIsicIndustryPack = defineCreateObjectAction({
-  objectType: objIsicIndustryPack,
-  apiName: "activate-isic-industry-pack",
-  displayName: "Activate ISIC Industry Pack",
-  description: "Activate an ISIC Rev.4/5 industry pack, applying its tailored chart of accounts to the tenant.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    isicCode: reqStr(),
-    packName: reqStr(),
-    chartOfAccounts: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeployAppviewWorker = defineCreateObjectAction({
-  objectType: objAppviewWorker,
-  apiName: "deploy-appview-worker",
-  displayName: "Deploy Appview Worker",
-  description: "Trigger a deployment of the ClojureScript appview worker to Cloudflare Workers.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    workerName: reqStr(),
-    routeNamespace: reqStr(),
-    language: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunKotobaModuleTests = defineCreateObjectAction({
-  objectType: objKotobaModule,
-  apiName: "run-kotoba-module-tests",
-  displayName: "Run Kotoba Module Tests",
-  description: "Execute the vitest suite for a kotoba TypeScript module and update test coverage.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    moduleName: reqStr(),
-    sourcePath: reqStr(),
-    testCoverage: reqDbl(),
+    postingDate: reqTs(),
+    totalDebit: reqDbl(),
+    totalCredit: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -440,13 +488,70 @@ export const actionBuildWasmCoreArtifact = defineCreateObjectAction({
   objectType: objWasmCoreArtifact,
   apiName: "build-wasm-core-artifact",
   displayName: "Build WASM Core Artifact",
-  description: "Compile the Rust kyber-erp-core crate to WebAssembly and record the build metadata.",
+  description: "Compiles the kotoba TypeScript ERP library into a WASM binary, runs the full module test suite, and records the artifact digest and test pass rate.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    crateName: reqStr(),
-    witWorld: reqStr(),
-    buildSha: reqStr(),
+    artifactDigest: reqStr(),
+    buildTimestamp: reqTs(),
+    moduleCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployAppviewWorker = defineCreateObjectAction({
+  objectType: objAppviewWorker,
+  apiName: "deploy-appview-worker",
+  displayName: "Deploy Appview Worker",
+  description: "Deploys a new version of the ClojureScript appview worker to Cloudflare Workers, binding the latest WASM core artifact and setting egress posture.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    workerName: reqStr(),
+    deployedAt: reqTs(),
+    runtimeVersion: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunKotobaModuleTests = defineCreateObjectAction({
+  objectType: objKotobaModule,
+  apiName: "run-kotoba-module-tests",
+  displayName: "Run Kotoba Module Tests",
+  description: "Executes the vitest test suite for a specific kotoba module and updates lastTestRun and allTestsPassing accordingly.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    moduleName: reqStr(),
+    sourcePath: reqStr(),
+    testCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAssertDatomFact = defineCreateObjectAction({
+  objectType: objDatomFact,
+  apiName: "assert-datom-fact",
+  displayName: "Assert Datom Fact",
+  description: "Asserts a new EAVT fact into the kotoba Datom log. Facts are immutable — corrections are new assertions, never edits.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    attributeKeyword: reqStr(),
+    valueHash: reqStr(),
+    assertedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

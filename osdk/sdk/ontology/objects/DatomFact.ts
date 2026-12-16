@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { IsicIndustryPack } from './IsicIndustryPack.js';
 import type { LedgerPosting } from './LedgerPosting.js';
-import type { WasmCoreArtifact } from './WasmCoreArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +20,48 @@ import type {
 
 export namespace DatomFact {
   export type PropertyKeys =
-    | 'attribute'
+    | 'assertedAt'
+    | 'attributeKeyword'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'retracted'
     | 'txId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'validFrom'
-    | 'validTo'
-    | 'value';
+    | 'valueHash';
 
   export interface Links {
-    readonly backingArtifact: $SingleLinkAccessor<WasmCoreArtifact>;
-    readonly posting: $SingleLinkAccessor<LedgerPosting>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly fact: $SingleLinkAccessor<LedgerPosting>;
+    readonly facts: IsicIndustryPack.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Attribute'
+     *   display name: 'AssertedAt'
      */
-    readonly attribute: $PropType['string'] | undefined;
+    readonly assertedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AttributeKeyword'
+     */
+    readonly attributeKeyword: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,6 +95,18 @@ export namespace DatomFact {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Retracted'
      */
     readonly retracted: $PropType['boolean'] | undefined;
@@ -101,21 +131,9 @@ export namespace DatomFact {
     /**
      *   property status: active
      *
-     *   display name: 'ValidFrom'
+     *   display name: 'ValueHash'
      */
-    readonly validFrom: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ValidTo'
-     */
-    readonly validTo: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Value'
-     */
-    readonly value: $PropType['string'] | undefined;
+    readonly valueHash: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,7 +164,7 @@ export interface DatomFact extends $ObjectTypeDefinition {
     strictProps: DatomFact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DatomFact';
-    description: 'A single content-addressed EAVT assertion in the kotoba Datom log — the canonical state of the ERP, never edited, only superseded by new facts.';
+    description: 'A single content-addressed EAVT fact in the kotoba Datom log — the canonical, immutable state of the ERP. Corrections are new asserted facts, never edits.';
     displayName: 'Datom Fact';
     icon: {
       type: 'blueprint';
@@ -155,14 +173,16 @@ export interface DatomFact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      backingArtifact: $ObjectMetadata.Link<WasmCoreArtifact, false>;
-      posting: $ObjectMetadata.Link<LedgerPosting, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      fact: $ObjectMetadata.Link<LedgerPosting, false>;
+      facts: $ObjectMetadata.Link<IsicIndustryPack, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +191,21 @@ export interface DatomFact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Attribute'
+       *   display name: 'AssertedAt'
        */
-      attribute: $PropertyDef<'string', 'nullable', 'single'>;
+      assertedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AttributeKeyword'
+       */
+      attributeKeyword: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,6 +239,18 @@ export interface DatomFact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Retracted'
        */
       retracted: $PropertyDef<'boolean', 'nullable', 'single'>;
@@ -231,21 +275,9 @@ export interface DatomFact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ValidFrom'
+       *   display name: 'ValueHash'
        */
-      validFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ValidTo'
-       */
-      validTo: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Value'
-       */
-      value: $PropertyDef<'string', 'nullable', 'single'>;
+      valueHash: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DatomFact';
     status: 'ACTIVE';

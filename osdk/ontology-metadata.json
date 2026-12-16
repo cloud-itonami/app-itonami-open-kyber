@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-isic-industry-pack": {
       "apiName": "activate-isic-industry-pack",
-      "description": "Activate an ISIC Rev.4/5 industry pack, applying its tailored chart of accounts to the tenant.",
+      "description": "Activates an ISIC industry pack for the tenant, applying its tailored chart of accounts and tax rules. Sets activated=true and records activatedAt.",
       "displayName": "Activate ISIC Industry Pack",
       "operations": [
         {
@@ -11,22 +11,40 @@
         }
       ],
       "parameters": {
-        "active": {
+        "activated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "Active",
+          "displayName": "Activated",
+          "required": true,
+          "typeClasses": []
+        },
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
           "required": false,
           "typeClasses": []
         },
-        "chartOfAccounts": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ChartOfAccounts",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chartOfAccountsCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ChartOfAccountsCount",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -127,12 +145,12 @@
           "required": true,
           "typeClasses": []
         },
-        "lastSyncedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastSyncedAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -143,6 +161,15 @@
           "description": "",
           "displayName": "PackName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "assert-datom-fact": {
       "apiName": "assert-datom-fact",
-      "description": "Assert a new EAVT fact into the kotoba Datom log. Corrections are modelled as new facts, never edits.",
+      "description": "Asserts a new EAVT fact into the kotoba Datom log. Facts are immutable — corrections are new assertions, never edits.",
       "displayName": "Assert Datom Fact",
       "operations": [
         {
@@ -178,13 +205,31 @@
         }
       ],
       "parameters": {
-        "attribute": {
+        "assertedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AssertedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "attributeKeyword": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Attribute",
+          "displayName": "AttributeKeyword",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -275,6 +320,24 @@
               }
             }
           }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
         },
         "retracted": {
           "dataType": {
@@ -303,24 +366,6 @@
           "required": false,
           "typeClasses": []
         },
-        "validFrom": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ValidFrom",
-          "required": true,
-          "typeClasses": []
-        },
-        "validTo": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ValidTo",
-          "required": false,
-          "typeClasses": []
-        },
         "validationDigest": {
           "dataType": {
             "type": "string"
@@ -330,12 +375,12 @@
           "required": true,
           "typeClasses": []
         },
-        "value": {
+        "valueHash": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Value",
+          "displayName": "ValueHash",
           "required": true,
           "typeClasses": []
         }
@@ -345,7 +390,7 @@
     },
     "build-wasm-core-artifact": {
       "apiName": "build-wasm-core-artifact",
-      "description": "Compile the Rust kyber-erp-core crate to WebAssembly and record the build metadata.",
+      "description": "Compiles the kotoba TypeScript ERP library into a WASM binary, runs the full module test suite, and records the artifact digest and test pass rate.",
       "displayName": "Build WASM Core Artifact",
       "operations": [
         {
@@ -354,40 +399,31 @@
         }
       ],
       "parameters": {
-        "binarySizeBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "BinarySizeBytes",
-          "required": false,
-          "typeClasses": []
-        },
-        "buildSha": {
+        "artifactDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BuildSha",
+          "displayName": "ArtifactDigest",
           "required": true,
           "typeClasses": []
         },
-        "builtAt": {
+        "buildTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "BuiltAt",
-          "required": false,
+          "displayName": "BuildTimestamp",
+          "required": true,
           "typeClasses": []
         },
-        "crateName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CrateName",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -397,6 +433,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deployed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Deployed",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -478,6 +523,42 @@
               }
             }
           }
+        },
+        "moduleCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ModuleCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "testPassRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TestPassRate",
+          "required": false,
+          "typeClasses": []
         },
         "updatedAt": {
           "dataType": {
@@ -496,15 +577,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "witWorld": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WitWorld",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.build-wasm-core-artifact",
@@ -512,7 +584,7 @@
     },
     "deploy-appview-worker": {
       "apiName": "deploy-appview-worker",
-      "description": "Trigger a deployment of the ClojureScript appview worker to Cloudflare Workers.",
+      "description": "Deploys a new version of the ClojureScript appview worker to Cloudflare Workers, binding the latest WASM core artifact and setting egress posture.",
       "displayName": "Deploy Appview Worker",
       "operations": [
         {
@@ -521,6 +593,24 @@
         }
       ],
       "parameters": {
+        "active": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Active",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -536,7 +626,7 @@
           },
           "description": "",
           "displayName": "DeployedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -619,30 +709,30 @@
             }
           }
         },
-        "healthy": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Healthy",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "language": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Language",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "routeNamespace": {
+        "runtimeVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RouteNamespace",
+          "displayName": "RuntimeVersion",
           "required": true,
           "typeClasses": []
         },
@@ -679,7 +769,7 @@
     },
     "post-balanced-journal-entry": {
       "apiName": "post-balanced-journal-entry",
-      "description": "Create a new journal entry with paired debit/credit postings, enforcing exact-decimal balance.",
+      "description": "Creates a new balanced double-entry posting in the GL. Validates that totalDebit equals totalCredit before asserting the fact into the Datom log.",
       "displayName": "Post Balanced Journal Entry",
       "operations": [
         {
@@ -688,21 +778,21 @@
         }
       ],
       "parameters": {
-        "accountCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AccountCode",
-          "required": true,
-          "typeClasses": []
-        },
         "balanced": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "Balanced",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -715,22 +805,13 @@
           "required": true,
           "typeClasses": []
         },
-        "creditAmount": {
+        "currencyCode": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CreditAmount",
+          "displayName": "CurrencyCode",
           "required": false,
-          "typeClasses": []
-        },
-        "debitAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DebitAmount",
-          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -813,22 +894,49 @@
             }
           }
         },
-        "journalEntryId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JournalEntryId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "postedAt": {
+        "postingDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "PostedAt",
+          "displayName": "PostingDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "totalCredit": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalCredit",
+          "required": true,
+          "typeClasses": []
+        },
+        "totalDebit": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalDebit",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -855,7 +963,7 @@
     },
     "run-kotoba-module-tests": {
       "apiName": "run-kotoba-module-tests",
-      "description": "Execute the vitest suite for a kotoba TypeScript module and update test coverage.",
+      "description": "Executes the vitest test suite for a specific kotoba module and updates lastTestRun and allTestsPassing accordingly.",
       "displayName": "Run Kotoba Module Tests",
       "operations": [
         {
@@ -864,6 +972,24 @@
         }
       ],
       "parameters": {
+        "allTestsPassing": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AllTestsPassing",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -953,21 +1079,12 @@
             }
           }
         },
-        "lastModifiedAt": {
+        "lastTestRun": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModifiedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "migrated": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Migrated",
+          "displayName": "LastTestRun",
           "required": false,
           "typeClasses": []
         },
@@ -980,6 +1097,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "sourcePath": {
           "dataType": {
             "type": "string"
@@ -989,12 +1124,12 @@
           "required": true,
           "typeClasses": []
         },
-        "testCoverage": {
+        "testCount": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "TestCoverage",
+          "displayName": "TestCount",
           "required": true,
           "typeClasses": []
         },
@@ -1023,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-open-kyber under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AppviewWorker": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,11 +1269,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "servedModules",
-          "cardinality": "MANY",
-          "displayName": "servedModules",
-          "linkTypeRid": "ri.AppviewWorker.worker-serves-module.KotobaModule",
-          "objectTypeApiName": "KotobaModule",
+          "apiName": "worker",
+          "cardinality": "ONE",
+          "displayName": "worker",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WasmCoreArtifact.artifact-deployed-to-worker.AppviewWorker",
+          "objectTypeApiName": "WasmCoreArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1154,7 +1282,7 @@
         "aliases": [],
         "apiName": "AppviewWorker",
         "datasources": [],
-        "description": "The ClojureScript Cloudflare Worker that serves the appview page and XRPC relay at kyb3rerp.etzhayyim.com.",
+        "description": "The Cloudflare Worker deployment that serves the open-kyber appview — a page and XRPC relay — built in ClojureScript per ADR-0001.",
         "displayName": "Appview Worker",
         "icon": {
           "color": "#2D72D2",
@@ -1164,6 +1292,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "active": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Active",
+            "rid": "ri.AppviewWorker.active",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AppviewWorker.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1236,36 +1388,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "healthy": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "Healthy",
-            "rid": "ri.AppviewWorker.healthy",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AppviewWorker.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "language": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Language",
-            "rid": "ri.AppviewWorker.language",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AppviewWorker.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "routeNamespace": {
+          "runtimeVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RouteNamespace",
-            "rid": "ri.AppviewWorker.routeNamespace",
+            "displayName": "RuntimeVersion",
+            "rid": "ri.AppviewWorker.runtimeVersion",
             "status": {
               "type": "active"
             },
@@ -1318,7 +1470,7 @@
     "DatomFact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1327,21 +1479,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "posting",
+          "apiName": "facts",
+          "cardinality": "MANY",
+          "displayName": "facts",
+          "linkTypeRid": "ri.DatomFact.fact-belongs-to-pack.IsicIndustryPack",
+          "objectTypeApiName": "IsicIndustryPack",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "fact",
           "cardinality": "ONE",
-          "displayName": "posting",
+          "displayName": "fact",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LedgerPosting.posting-belongs-to-datom.DatomFact",
+          "linkTypeRid": "ri.LedgerPosting.posting-belongs-to-fact.DatomFact",
           "objectTypeApiName": "LedgerPosting",
           "status": "ACTIVE"
         },
         {
-          "apiName": "backingArtifact",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "backingArtifact",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WasmCoreArtifact.wasm-core-backs-datom-log.DatomFact",
-          "objectTypeApiName": "WasmCoreArtifact",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.open-kyber-erp-to-repository-anchor.DatomFact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.open-kyber-erp-to-canonical-parent.DatomFact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1349,7 +1518,7 @@
         "aliases": [],
         "apiName": "DatomFact",
         "datasources": [],
-        "description": "A single content-addressed EAVT assertion in the kotoba Datom log — the canonical state of the ERP, never edited, only superseded by new facts.",
+        "description": "A single content-addressed EAVT fact in the kotoba Datom log — the canonical, immutable state of the ERP. Corrections are new asserted facts, never edits.",
         "displayName": "Datom Fact",
         "icon": {
           "color": "#2D72D2",
@@ -1359,12 +1528,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "attribute": {
+          "assertedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AssertedAt",
+            "rid": "ri.DatomFact.assertedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "attributeKeyword": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Attribute",
-            "rid": "ri.DatomFact.attribute",
+            "displayName": "AttributeKeyword",
+            "rid": "ri.DatomFact.attributeKeyword",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DatomFact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1431,6 +1624,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DatomFact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DatomFact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "retracted": {
             "dataType": {
               "type": "boolean"
@@ -1467,30 +1684,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "validFrom": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ValidFrom",
-            "rid": "ri.DatomFact.validFrom",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validTo": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ValidTo",
-            "rid": "ri.DatomFact.validTo",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "validationDigest": {
             "dataType": {
               "type": "string"
@@ -1503,12 +1696,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "value": {
+          "valueHash": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Value",
-            "rid": "ri.DatomFact.value",
+            "displayName": "ValueHash",
+            "rid": "ri.DatomFact.valueHash",
             "status": {
               "type": "active"
             },
@@ -1525,7 +1718,7 @@
     "IsicIndustryPack": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1534,10 +1727,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedPostings",
-          "cardinality": "MANY",
-          "displayName": "governedPostings",
-          "linkTypeRid": "ri.IsicIndustryPack.industry-pack-governs-posting.LedgerPosting",
+          "apiName": "pack",
+          "cardinality": "ONE",
+          "displayName": "pack",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DatomFact.fact-belongs-to-pack.IsicIndustryPack",
+          "objectTypeApiName": "DatomFact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "packRef5",
+          "cardinality": "ONE",
+          "displayName": "packRef5",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.LedgerPosting.posting-governed-by-pack.IsicIndustryPack",
           "objectTypeApiName": "LedgerPosting",
           "status": "ACTIVE"
         }
@@ -1546,7 +1749,7 @@
         "aliases": [],
         "apiName": "IsicIndustryPack",
         "datasources": [],
-        "description": "An ISIC Rev.4/5 industry classification bundle that tailors the chart of accounts and reporting templates for a specific industry vertical.",
+        "description": "An ISIC Rev.4/Rev.5 industry classification pack that provides a tailored chart of accounts, tax rules, and APQC-aligned process categories for a specific industry vertical.",
         "displayName": "ISIC Industry Pack",
         "icon": {
           "color": "#2D72D2",
@@ -1556,24 +1759,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "active": {
+          "activated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "Active",
-            "rid": "ri.IsicIndustryPack.active",
+            "displayName": "Activated",
+            "rid": "ri.IsicIndustryPack.activated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "chartOfAccounts": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.IsicIndustryPack.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ChartOfAccounts",
-            "rid": "ri.IsicIndustryPack.chartOfAccounts",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IsicIndustryPack.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chartOfAccountsCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChartOfAccountsCount",
+            "rid": "ri.IsicIndustryPack.chartOfAccountsCount",
             "status": {
               "type": "active"
             },
@@ -1652,12 +1879,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.IsicIndustryPack.lastSyncedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IsicIndustryPack.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1670,6 +1897,18 @@
             },
             "displayName": "PackName",
             "rid": "ri.IsicIndustryPack.packName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IsicIndustryPack.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1710,7 +1949,7 @@
     "KotobaModule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1719,19 +1958,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingWorker",
-          "cardinality": "ONE",
-          "displayName": "servingWorker",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AppviewWorker.worker-serves-module.KotobaModule",
-          "objectTypeApiName": "AppviewWorker",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "wasmDependencies",
+          "apiName": "modules",
           "cardinality": "MANY",
-          "displayName": "wasmDependencies",
-          "linkTypeRid": "ri.KotobaModule.module-calls-wasm-core.WasmCoreArtifact",
+          "displayName": "modules",
+          "linkTypeRid": "ri.KotobaModule.module-compiled-into-artifact.WasmCoreArtifact",
           "objectTypeApiName": "WasmCoreArtifact",
           "status": "ACTIVE"
         }
@@ -1740,7 +1970,7 @@
         "aliases": [],
         "apiName": "KotobaModule",
         "datasources": [],
-        "description": "A TypeScript domain module within the kotoba library (e.g. accounting, inventory-ledger, tax, close) that implements ERP business logic.",
+        "description": "A single TypeScript module within the kotoba ERP library (e.g. accounting, inventory-ledger, tax, close), each with its own test suite and domain responsibility.",
         "displayName": "Kotoba Module",
         "icon": {
           "color": "#2D72D2",
@@ -1750,6 +1980,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "allTestsPassing": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AllTestsPassing",
+            "rid": "ri.KotobaModule.allTestsPassing",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaModule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1810,24 +2064,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModifiedAt": {
+          "lastTestRun": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.KotobaModule.lastModifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "migrated": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Migrated",
-            "rid": "ri.KotobaModule.migrated",
+            "displayName": "LastTestRun",
+            "rid": "ri.KotobaModule.lastTestRun",
             "status": {
               "type": "active"
             },
@@ -1846,6 +2088,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaModule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaModule.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "sourcePath": {
             "dataType": {
               "type": "string"
@@ -1858,12 +2124,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "testCoverage": {
+          "testCount": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
-            "displayName": "TestCoverage",
-            "rid": "ri.KotobaModule.testCoverage",
+            "displayName": "TestCount",
+            "rid": "ri.KotobaModule.testCount",
             "status": {
               "type": "active"
             },
@@ -1904,7 +2170,7 @@
     "LedgerPosting": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1913,19 +2179,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "postingFacts",
+          "apiName": "postings",
           "cardinality": "MANY",
-          "displayName": "postingFacts",
-          "linkTypeRid": "ri.LedgerPosting.posting-belongs-to-datom.DatomFact",
+          "displayName": "postings",
+          "linkTypeRid": "ri.LedgerPosting.posting-belongs-to-fact.DatomFact",
           "objectTypeApiName": "DatomFact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingPack",
-          "cardinality": "ONE",
-          "displayName": "governingPack",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IsicIndustryPack.industry-pack-governs-posting.LedgerPosting",
+          "apiName": "postingsViaPostingGovernedByPack",
+          "cardinality": "MANY",
+          "displayName": "postingsViaPostingGovernedByPack",
+          "linkTypeRid": "ri.LedgerPosting.posting-governed-by-pack.IsicIndustryPack",
           "objectTypeApiName": "IsicIndustryPack",
           "status": "ACTIVE"
         }
@@ -1934,7 +2199,7 @@
         "aliases": [],
         "apiName": "LedgerPosting",
         "datasources": [],
-        "description": "A double-entry posting in the kotoba GL, pairing debits and credits with exact-decimal amounts.",
+        "description": "A balanced double-entry journal posting in the kotoba GL, with exact-decimal amounts and ISIC-aligned account codes.",
         "displayName": "Ledger Posting",
         "icon": {
           "color": "#2D72D2",
@@ -1944,24 +2209,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "accountCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "AccountCode",
-            "rid": "ri.LedgerPosting.accountCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "balanced": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "Balanced",
             "rid": "ri.LedgerPosting.balanced",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerPosting.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1980,24 +2245,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "creditAmount": {
+          "currencyCode": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CreditAmount",
-            "rid": "ri.LedgerPosting.creditAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "debitAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "DebitAmount",
-            "rid": "ri.LedgerPosting.debitAmount",
+            "displayName": "CurrencyCode",
+            "rid": "ri.LedgerPosting.currencyCode",
             "status": {
               "type": "active"
             },
@@ -2052,24 +2305,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "journalEntryId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JournalEntryId",
-            "rid": "ri.LedgerPosting.journalEntryId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerPosting.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postedAt": {
+          "postingDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "PostedAt",
-            "rid": "ri.LedgerPosting.postedAt",
+            "displayName": "PostingDate",
+            "rid": "ri.LedgerPosting.postingDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerPosting.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalCredit": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalCredit",
+            "rid": "ri.LedgerPosting.totalCredit",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalDebit": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalDebit",
+            "rid": "ri.LedgerPosting.totalDebit",
             "status": {
               "type": "active"
             },
@@ -2110,7 +2399,7 @@
     "WasmCoreArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2119,20 +2408,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "dependentModule",
-          "cardinality": "ONE",
-          "displayName": "dependentModule",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaModule.module-calls-wasm-core.WasmCoreArtifact",
-          "objectTypeApiName": "KotobaModule",
+          "apiName": "artifacts",
+          "cardinality": "MANY",
+          "displayName": "artifacts",
+          "linkTypeRid": "ri.WasmCoreArtifact.artifact-deployed-to-worker.AppviewWorker",
+          "objectTypeApiName": "AppviewWorker",
           "status": "ACTIVE"
         },
         {
-          "apiName": "backedFacts",
-          "cardinality": "MANY",
-          "displayName": "backedFacts",
-          "linkTypeRid": "ri.WasmCoreArtifact.wasm-core-backs-datom-log.DatomFact",
-          "objectTypeApiName": "DatomFact",
+          "apiName": "artifact",
+          "cardinality": "ONE",
+          "displayName": "artifact",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotobaModule.module-compiled-into-artifact.WasmCoreArtifact",
+          "objectTypeApiName": "KotobaModule",
           "status": "ACTIVE"
         }
       ],
@@ -2140,7 +2429,7 @@
         "aliases": [],
         "apiName": "WasmCoreArtifact",
         "datasources": [],
-        "description": "The Rust-compiled WebAssembly core (kyber-erp-core) providing hot-path ERP primitives callable from ClojureScript via clojurewasm.",
+        "description": "A compiled WebAssembly artifact produced from the kotoba TypeScript ERP library, used as the execution core for the ClojureScript appview worker.",
         "displayName": "WASM Core Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -2150,48 +2439,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "binarySizeBytes": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "BinarySizeBytes",
-            "rid": "ri.WasmCoreArtifact.binarySizeBytes",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "buildSha": {
+          "artifactDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BuildSha",
-            "rid": "ri.WasmCoreArtifact.buildSha",
+            "displayName": "ArtifactDigest",
+            "rid": "ri.WasmCoreArtifact.artifactDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "builtAt": {
+          "buildTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "BuiltAt",
-            "rid": "ri.WasmCoreArtifact.builtAt",
+            "displayName": "BuildTimestamp",
+            "rid": "ri.WasmCoreArtifact.buildTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "crateName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CrateName",
-            "rid": "ri.WasmCoreArtifact.crateName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WasmCoreArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2204,6 +2481,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.WasmCoreArtifact.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Deployed",
+            "rid": "ri.WasmCoreArtifact.deployed",
             "status": {
               "type": "active"
             },
@@ -2258,6 +2547,54 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "moduleCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ModuleCount",
+            "rid": "ri.WasmCoreArtifact.moduleCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WasmCoreArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WasmCoreArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "testPassRate": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TestPassRate",
+            "rid": "ri.WasmCoreArtifact.testPassRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2281,18 +2618,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "witWorld": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WitWorld",
-            "rid": "ri.WasmCoreArtifact.witWorld",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.WasmCoreArtifact",
@@ -2300,54 +2625,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "openKyberErpGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "openKyberErpGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.open-kyber-erp-to-repository-anchor.DatomFact",
+          "objectTypeApiName": "DatomFact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "openKyberErpDomainItems",
+          "cardinality": "MANY",
+          "displayName": "openKyberErpDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.open-kyber-erp-to-canonical-parent.DatomFact",
+          "objectTypeApiName": "DatomFact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOpenKyber",
-    "description": "A content-addressed EAVT ontology for the open-kyber ERP domain, modelling the kotoba Datom log, double-entry ledger, ISIC industry packs, and the ClojureScript appview worker.",
+    "description": "A Palantir Foundry ontology for the open-kyber ERP domain, modelling the kotoba Datom log, ISIC industry packs, WASM core artifacts, appview workers, ledger postings, and Kotoba modules that together",
     "displayName": "Open Kyber ERP Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-open-kyber-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

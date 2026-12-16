@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { AppviewWorker } from './AppviewWorker.js';
 import type { KotobaModule } from './KotobaModule.js';
-import type { DatomFact } from './DatomFact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,55 +18,58 @@ import type {
 
 export namespace WasmCoreArtifact {
   export type PropertyKeys =
-    | 'binarySizeBytes'
-    | 'buildSha'
-    | 'builtAt'
-    | 'crateName'
+    | 'artifactDigest'
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployed'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'moduleCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'testPassRate'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'witWorld';
+    | 'validationDigest';
 
   export interface Links {
-    readonly backedFacts: DatomFact.ObjectSet;
-    readonly dependentModule: $SingleLinkAccessor<KotobaModule>;
+    readonly artifact: $SingleLinkAccessor<KotobaModule>;
+    readonly artifacts: AppviewWorker.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BinarySizeBytes'
+     *   display name: 'ArtifactDigest'
      */
-    readonly binarySizeBytes: $PropType['integer'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildSha'
+     *   display name: 'BuildTimestamp'
      */
-    readonly buildSha: $PropType['string'] | undefined;
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuiltAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly builtAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CrateName'
-     */
-    readonly crateName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Deployed'
+     */
+    readonly deployed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -94,6 +97,30 @@ export namespace WasmCoreArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'ModuleCount'
+     */
+    readonly moduleCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TestPassRate'
+     */
+    readonly testPassRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -103,12 +130,6 @@ export namespace WasmCoreArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WitWorld'
-     */
-    readonly witWorld: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +160,7 @@ export interface WasmCoreArtifact extends $ObjectTypeDefinition {
     strictProps: WasmCoreArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmCoreArtifact';
-    description: 'The Rust-compiled WebAssembly core (kyber-erp-core) providing hot-path ERP primitives callable from ClojureScript via clojurewasm.';
+    description: 'A compiled WebAssembly artifact produced from the kotoba TypeScript ERP library, used as the execution core for the ClojureScript appview worker.';
     displayName: 'WASM Core Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface WasmCoreArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      backedFacts: $ObjectMetadata.Link<DatomFact, true>;
-      dependentModule: $ObjectMetadata.Link<KotobaModule, false>;
+      artifact: $ObjectMetadata.Link<KotobaModule, false>;
+      artifacts: $ObjectMetadata.Link<AppviewWorker, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,33 +185,33 @@ export interface WasmCoreArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BinarySizeBytes'
+       *   display name: 'ArtifactDigest'
        */
-      binarySizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildSha'
+       *   display name: 'BuildTimestamp'
        */
-      buildSha: $PropertyDef<'string', 'nullable', 'single'>;
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuiltAt'
+       *   display name: 'CanonicalTargetId'
        */
-      builtAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CrateName'
-       */
-      crateName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Deployed'
+       */
+      deployed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,6 +239,30 @@ export interface WasmCoreArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ModuleCount'
+       */
+      moduleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TestPassRate'
+       */
+      testPassRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -227,12 +272,6 @@ export interface WasmCoreArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WitWorld'
-       */
-      witWorld: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WasmCoreArtifact';
     status: 'ACTIVE';

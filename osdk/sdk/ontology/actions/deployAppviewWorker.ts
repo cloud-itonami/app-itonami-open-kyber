@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployAppviewWorker {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    active: {
+      displayName: 'Active';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -20,7 +32,7 @@ export namespace deployAppviewWorker {
     deployedAt: {
       displayName: 'DeployedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -47,20 +59,20 @@ export namespace deployAppviewWorker {
       nullable: false;
       type: 'string';
     };
-    healthy: {
-      displayName: 'Healthy';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    language: {
-      displayName: 'Language';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    routeNamespace: {
-      displayName: 'RouteNamespace';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runtimeVersion: {
+      displayName: 'RuntimeVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +98,16 @@ export namespace deployAppviewWorker {
   };
 
   /**
-   * Trigger a deployment of the ClojureScript appview worker to Cloudflare Workers.
+   * Deploys a new version of the ClojureScript appview worker to Cloudflare Workers, binding the latest WASM core artifact and setting egress posture.
    */
   export interface Params {
+    readonly active?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,11 +117,11 @@ export namespace deployAppviewWorker {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly healthy?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly language: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly routeNamespace: ActionParam.PrimitiveType<'string'>;
+    readonly runtimeVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace deployAppviewWorker {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a deployment of the ClojureScript appview worker to Cloudflare Workers.
+     * Deploys a new version of the ClojureScript appview worker to Cloudflare Workers, binding the latest WASM core artifact and setting egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployAppviewWorker.Params,
@@ -132,21 +148,23 @@ export namespace deployAppviewWorker {
 }
 
 /**
- * Trigger a deployment of the ClojureScript appview worker to Cloudflare Workers.
+ * Deploys a new version of the ClojureScript appview worker to Cloudflare Workers, binding the latest WASM core artifact and setting egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [active]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} deployedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [healthy]
- * @param {ActionParam.PrimitiveType<"string">} language
- * @param {ActionParam.PrimitiveType<"string">} routeNamespace
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} runtimeVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workerName
@@ -154,7 +172,7 @@ export namespace deployAppviewWorker {
 export interface deployAppviewWorker extends ActionDefinition<deployAppviewWorker.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployAppviewWorker';
-    description: 'Trigger a deployment of the ClojureScript appview worker to Cloudflare Workers.';
+    description: 'Deploys a new version of the ClojureScript appview worker to Cloudflare Workers, binding the latest WASM core artifact and setting egress posture.';
     displayName: 'Deploy Appview Worker';
     modifiedEntities: {
       AppviewWorker: {

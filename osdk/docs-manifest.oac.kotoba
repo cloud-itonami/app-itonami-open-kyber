@@ -1,0 +1,60 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-open-kyber
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.openkybererp.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-open-kyber")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 8)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 11306)
+    (:md/sha256 "8691ef8d39b85f7cc4e6662d7431081b5246920c0d14fcebafcab2d625a192ef"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "R2-WORKER-WIRING.md")
+    (:md/role :doc)
+    (:md/bytes 7493)
+    (:md/sha256 "60d30b21b290c5ccdd5f55ac9eb0866c663873b906d03f63fa0de7ce5d260f61"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 14436)
+    (:md/sha256 "2a8995a58250d3497a9672473ec04f5b1e1cfd2d28070c7dcd3756a2327c06a9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "SUITE-PY-WASM-MIGRATION.md")
+    (:md/role :doc)
+    (:md/bytes 11513)
+    (:md/sha256 "37d3fda05628e134dc1a84d1f43a6f423329a531072666aa92aa00431cc6cb88"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "WORKER-AS-WASM-ACTOR-MIGRATION.md")
+    (:md/role :doc)
+    (:md/bytes 6639)
+    (:md/sha256 "5d3f3b6819c19850e116cd033849709237eab7a500cd40ea984c2378e7806c3d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 13401)
+    (:md/sha256 "c711c3181cd6e55ad7e6fbc038a26edf38f3c1609cd6a19f433fa3a2c851ec4f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "kotoba/README.md")
+    (:md/role :readme)
+    (:md/bytes 4650)
+    (:md/sha256 "8d1bc5b83d1ffccbc48a7e5186924230e975ee3474a5aece0d18c733c0572318"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "wasm/kyber-erp-core/README.md")
+    (:md/role :readme)
+    (:md/bytes 2700)
+    (:md/sha256 "36c4c9c49a736eb95add0eb3913cd4967c45c06c9a8973a23dbc9edf2bac2d01"))
+
+)

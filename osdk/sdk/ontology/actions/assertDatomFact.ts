@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace assertDatomFact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attribute: {
-      displayName: 'Attribute';
+    assertedAt: {
+      displayName: 'AssertedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    attributeKeyword: {
+      displayName: 'AttributeKeyword';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,6 +59,18 @@ export namespace assertDatomFact {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     retracted: {
       displayName: 'Retracted';
       multiplicity: false;
@@ -71,20 +95,8 @@ export namespace assertDatomFact {
       nullable: false;
       type: 'string';
     };
-    validFrom: {
-      displayName: 'ValidFrom';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    validTo: {
-      displayName: 'ValidTo';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    value: {
-      displayName: 'Value';
+    valueHash: {
+      displayName: 'ValueHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +104,14 @@ export namespace assertDatomFact {
   };
 
   /**
-   * Assert a new EAVT fact into the kotoba Datom log. Corrections are modelled as new facts, never edits.
+   * Asserts a new EAVT fact into the kotoba Datom log. Facts are immutable — corrections are new assertions, never edits.
    */
   export interface Params {
-    readonly attribute: ActionParam.PrimitiveType<'string'>;
+    readonly assertedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly attributeKeyword: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,6 +123,10 @@ export namespace assertDatomFact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly retracted?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly txId?: ActionParam.PrimitiveType<'string'> | null;
@@ -115,17 +135,13 @@ export namespace assertDatomFact {
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly validFrom: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly validTo?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly value: ActionParam.PrimitiveType<'string'>;
+    readonly valueHash: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assert a new EAVT fact into the kotoba Datom log. Corrections are modelled as new facts, never edits.
+     * Asserts a new EAVT fact into the kotoba Datom log. Facts are immutable — corrections are new assertions, never edits.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: assertDatomFact.Params,
@@ -140,30 +156,32 @@ export namespace assertDatomFact {
 }
 
 /**
- * Assert a new EAVT fact into the kotoba Datom log. Corrections are modelled as new facts, never edits.
+ * Asserts a new EAVT fact into the kotoba Datom log. Facts are immutable — corrections are new assertions, never edits.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attribute
+ * @param {ActionParam.PrimitiveType<"timestamp">} assertedAt
+ * @param {ActionParam.PrimitiveType<"string">} attributeKeyword
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"boolean">} [retracted]
  * @param {ActionParam.PrimitiveType<"string">} [txId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} validFrom
- * @param {ActionParam.PrimitiveType<"timestamp">} [validTo]
- * @param {ActionParam.PrimitiveType<"string">} value
+ * @param {ActionParam.PrimitiveType<"string">} valueHash
  */
 export interface assertDatomFact extends ActionDefinition<assertDatomFact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'assertDatomFact';
-    description: 'Assert a new EAVT fact into the kotoba Datom log. Corrections are modelled as new facts, never edits.';
+    description: 'Asserts a new EAVT fact into the kotoba Datom log. Facts are immutable — corrections are new assertions, never edits.';
     displayName: 'Assert Datom Fact';
     modifiedEntities: {
       DatomFact: {

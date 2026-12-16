@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateIsicIndustryPack {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    active: {
-      displayName: 'Active';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    chartOfAccounts: {
-      displayName: 'ChartOfAccounts';
+    activated: {
+      displayName: 'Activated';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
+    };
+    chartOfAccountsCount: {
+      displayName: 'ChartOfAccountsCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,16 +71,22 @@ export namespace activateIsicIndustryPack {
       nullable: false;
       type: 'string';
     };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     packName: {
       displayName: 'PackName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,16 @@ export namespace activateIsicIndustryPack {
   };
 
   /**
-   * Activate an ISIC Rev.4/5 industry pack, applying its tailored chart of accounts to the tenant.
+   * Activates an ISIC industry pack for the tenant, applying its tailored chart of accounts and tax rules. Sets activated=true and records activatedAt.
    */
   export interface Params {
-    readonly active?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly activated: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly chartOfAccounts: ActionParam.PrimitiveType<'string'>;
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chartOfAccountsCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +127,11 @@ export namespace activateIsicIndustryPack {
 
     readonly isicCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly packName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace activateIsicIndustryPack {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activate an ISIC Rev.4/5 industry pack, applying its tailored chart of accounts to the tenant.
+     * Activates an ISIC industry pack for the tenant, applying its tailored chart of accounts and tax rules. Sets activated=true and records activatedAt.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateIsicIndustryPack.Params,
@@ -132,29 +156,32 @@ export namespace activateIsicIndustryPack {
 }
 
 /**
- * Activate an ISIC Rev.4/5 industry pack, applying its tailored chart of accounts to the tenant.
+ * Activates an ISIC industry pack for the tenant, applying its tailored chart of accounts and tax rules. Sets activated=true and records activatedAt.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [active]
- * @param {ActionParam.PrimitiveType<"string">} chartOfAccounts
+ * @param {ActionParam.PrimitiveType<"boolean">} activated
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [chartOfAccountsCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} isicCode
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} packName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateIsicIndustryPack extends ActionDefinition<activateIsicIndustryPack.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateIsicIndustryPack';
-    description: 'Activate an ISIC Rev.4/5 industry pack, applying its tailored chart of accounts to the tenant.';
+    description: 'Activates an ISIC industry pack for the tenant, applying its tailored chart of accounts and tax rules. Sets activated=true and records activatedAt.';
     displayName: 'Activate ISIC Industry Pack';
     modifiedEntities: {
       IsicIndustryPack: {

@@ -14,9 +14,11 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AppviewWorker,
   DatomFact,
+  RepositoryAnchor,
   IsicIndustryPack,
   KotobaModule,
   LedgerPosting,
+  SekaiShushuDomain,
   WasmCoreArtifact,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

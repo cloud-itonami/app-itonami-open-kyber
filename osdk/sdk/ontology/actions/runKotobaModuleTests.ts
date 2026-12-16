@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runKotobaModuleTests {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    allTestsPassing: {
+      displayName: 'AllTestsPassing';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,22 +53,28 @@ export namespace runKotobaModuleTests {
       nullable: false;
       type: 'string';
     };
-    lastModifiedAt: {
-      displayName: 'LastModifiedAt';
+    lastTestRun: {
+      displayName: 'LastTestRun';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    migrated: {
-      displayName: 'Migrated';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
     };
     moduleName: {
       displayName: 'ModuleName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     sourcePath: {
@@ -65,11 +83,11 @@ export namespace runKotobaModuleTests {
       nullable: false;
       type: 'string';
     };
-    testCoverage: {
-      displayName: 'TestCoverage';
+    testCount: {
+      displayName: 'TestCount';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,13 @@ export namespace runKotobaModuleTests {
   };
 
   /**
-   * Execute the vitest suite for a kotoba TypeScript module and update test coverage.
+   * Executes the vitest test suite for a specific kotoba module and updates lastTestRun and allTestsPassing accordingly.
    */
   export interface Params {
+    readonly allTestsPassing?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +121,17 @@ export namespace runKotobaModuleTests {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly migrated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastTestRun?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly moduleName: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly sourcePath: ActionParam.PrimitiveType<'string'>;
 
-    readonly testCoverage: ActionParam.PrimitiveType<'double'>;
+    readonly testCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace runKotobaModuleTests {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute the vitest suite for a kotoba TypeScript module and update test coverage.
+     * Executes the vitest test suite for a specific kotoba module and updates lastTestRun and allTestsPassing accordingly.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runKotobaModuleTests.Params,
@@ -132,29 +156,32 @@ export namespace runKotobaModuleTests {
 }
 
 /**
- * Execute the vitest suite for a kotoba TypeScript module and update test coverage.
+ * Executes the vitest test suite for a specific kotoba module and updates lastTestRun and allTestsPassing accordingly.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [allTestsPassing]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} [migrated]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastTestRun]
  * @param {ActionParam.PrimitiveType<"string">} moduleName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourcePath
- * @param {ActionParam.PrimitiveType<"double">} testCoverage
+ * @param {ActionParam.PrimitiveType<"integer">} testCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runKotobaModuleTests extends ActionDefinition<runKotobaModuleTests.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runKotobaModuleTests';
-    description: 'Execute the vitest suite for a kotoba TypeScript module and update test coverage.';
+    description: 'Executes the vitest test suite for a specific kotoba module and updates lastTestRun and allTestsPassing accordingly.';
     displayName: 'Run Kotoba Module Tests';
     modifiedEntities: {
       KotobaModule: {

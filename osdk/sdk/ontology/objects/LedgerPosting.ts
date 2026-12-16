@@ -18,32 +18,28 @@ import type {
 
 export namespace LedgerPosting {
   export type PropertyKeys =
-    | 'accountCode'
     | 'balanced'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'creditAmount'
-    | 'debitAmount'
+    | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'journalEntryId'
-    | 'postedAt'
+    | 'ontologyVerificationState'
+    | 'postingDate'
+    | 'repositoryAnchorId'
+    | 'totalCredit'
+    | 'totalDebit'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingPack: $SingleLinkAccessor<IsicIndustryPack>;
-    readonly postingFacts: DatomFact.ObjectSet;
+    readonly postings: DatomFact.ObjectSet;
+    readonly postingsViaPostingGovernedByPack: IsicIndustryPack.ObjectSet;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AccountCode'
-     */
-    readonly accountCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,21 +49,21 @@ export namespace LedgerPosting {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CreditAmount'
+     *   display name: 'CurrencyCode'
      */
-    readonly creditAmount: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DebitAmount'
-     */
-    readonly debitAmount: $PropType['double'] | undefined;
+    readonly currencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +91,33 @@ export namespace LedgerPosting {
     /**
      *   property status: active
      *
-     *   display name: 'JournalEntryId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly journalEntryId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostedAt'
+     *   display name: 'PostingDate'
      */
-    readonly postedAt: $PropType['timestamp'] | undefined;
+    readonly postingDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalCredit'
+     */
+    readonly totalCredit: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalDebit'
+     */
+    readonly totalDebit: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
     strictProps: LedgerPosting.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LedgerPosting';
-    description: 'A double-entry posting in the kotoba GL, pairing debits and credits with exact-decimal amounts.';
+    description: 'A balanced double-entry journal posting in the kotoba GL, with exact-decimal amounts and ISIC-aligned account codes.';
     displayName: 'Ledger Posting';
     icon: {
       type: 'blueprint';
@@ -155,25 +169,19 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPack: $ObjectMetadata.Link<IsicIndustryPack, false>;
-      postingFacts: $ObjectMetadata.Link<DatomFact, true>;
+      postings: $ObjectMetadata.Link<DatomFact, true>;
+      postingsViaPostingGovernedByPack: $ObjectMetadata.Link<IsicIndustryPack, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AccountCode'
-       */
-      accountCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,21 +191,21 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CreditAmount'
+       *   display name: 'CurrencyCode'
        */
-      creditAmount: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DebitAmount'
-       */
-      debitAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +233,33 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JournalEntryId'
+       *   display name: 'OntologyVerificationState'
        */
-      journalEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostedAt'
+       *   display name: 'PostingDate'
        */
-      postedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      postingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalCredit'
+       */
+      totalCredit: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalDebit'
+       */
+      totalDebit: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
