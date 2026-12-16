@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AppviewWorker } from './AppviewWorker.js';
 import type { WasmCoreArtifact } from './WasmCoreArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,25 +17,39 @@ import type {
 
 export namespace KotobaModule {
   export type PropertyKeys =
+    | 'allTestsPassing'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastModifiedAt'
-    | 'migrated'
+    | 'lastTestRun'
     | 'moduleName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourcePath'
-    | 'testCoverage'
+    | 'testCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly servingWorker: $SingleLinkAccessor<AppviewWorker>;
-    readonly wasmDependencies: WasmCoreArtifact.ObjectSet;
+    readonly modules: WasmCoreArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AllTestsPassing'
+     */
+    readonly allTestsPassing: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +83,9 @@ export namespace KotobaModule {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'LastTestRun'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Migrated'
-     */
-    readonly migrated: $PropType['boolean'] | undefined;
+    readonly lastTestRun: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +95,27 @@ export namespace KotobaModule {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SourcePath'
      */
     readonly sourcePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestCoverage'
+     *   display name: 'TestCount'
      */
-    readonly testCoverage: $PropType['double'] | undefined;
+    readonly testCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface KotobaModule extends $ObjectTypeDefinition {
     strictProps: KotobaModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaModule';
-    description: 'A TypeScript domain module within the kotoba library (e.g. accounting, inventory-ledger, tax, close) that implements ERP business logic.';
+    description: 'A single TypeScript module within the kotoba ERP library (e.g. accounting, inventory-ledger, tax, close), each with its own test suite and domain responsibility.';
     displayName: 'Kotoba Module';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,30 @@ export interface KotobaModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servingWorker: $ObjectMetadata.Link<AppviewWorker, false>;
-      wasmDependencies: $ObjectMetadata.Link<WasmCoreArtifact, true>;
+      modules: $ObjectMetadata.Link<WasmCoreArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AllTestsPassing'
+       */
+      allTestsPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,15 +224,9 @@ export interface KotobaModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'LastTestRun'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Migrated'
-       */
-      migrated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastTestRun: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +236,27 @@ export interface KotobaModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SourcePath'
        */
       sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestCoverage'
+       *   display name: 'TestCount'
        */
-      testCoverage: $PropertyDef<'double', 'nullable', 'single'>;
+      testCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

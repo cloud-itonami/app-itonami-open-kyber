@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-open-kyber")
   (:iri-base "https://itonami.cloud/ns/open-kyber-erp#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :open-kyber-erp/DatomFact
     (:extends [:kotoba/Resource])
-    (:implements [:open-kyber-erp/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :open-kyber-erp/entityId)
-    (:required [:open-kyber-erp/entityId :open-kyber-erp/attribute :open-kyber-erp/value :open-kyber-erp/validFrom :open-kyber-erp/validTo :open-kyber-erp/txId :open-kyber-erp/retracted])
-    (:invariant "Every fact in the Datom log is content-addressed and immutable; corrections are new asserted facts, never edits. No fact may be deleted or m")
-    (:meaning "governor"))
-
-  (class :open-kyber-erp/LedgerPosting
-    (:extends [:kotoba/Resource])
-    (:implements [:open-kyber-erp/DomainGovernedArtifact])
-    (:primary-key :open-kyber-erp/entityId)
-    (:required [:open-kyber-erp/entityId :open-kyber-erp/journalEntryId :open-kyber-erp/accountCode :open-kyber-erp/debitAmount :open-kyber-erp/creditAmount :open-kyber-erp/postedAt :open-kyber-erp/balanced])
-    (:invariant "For every journal entry, the sum of all debit amounts must equal the sum of all credit amounts to exact decimal precision. Unbalanced entrie")
-    (:meaning "governor"))
+    (:required [:open-kyber-erp/entityId :open-kyber-erp/attributeKeyword :open-kyber-erp/valueHash :open-kyber-erp/assertedAt :open-kyber-erp/retracted :open-kyber-erp/txId])
+    (:invariant "Every fact in the Datom log is content-addressed and immutable; corrections are new asserted facts, never edits. The log is append-only EAVT")
+    (:meaning "governance"))
 
   (class :open-kyber-erp/IsicIndustryPack
     (:extends [:kotoba/Resource])
-    (:implements [:open-kyber-erp/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :open-kyber-erp/entityId)
-    (:required [:open-kyber-erp/entityId :open-kyber-erp/isicCode :open-kyber-erp/packName :open-kyber-erp/chartOfAccounts :open-kyber-erp/active :open-kyber-erp/lastSyncedAt])
-    (:invariant "Every chart-of-accounts code must map to a valid ISIC Rev.4 or Rev.5 classification. Industry packs must reference only codes present in the")
-    (:meaning "governor"))
-
-  (class :open-kyber-erp/AppviewWorker
-    (:extends [:kotoba/Resource])
-    (:implements [:open-kyber-erp/DomainGovernedArtifact])
-    (:primary-key :open-kyber-erp/entityId)
-    (:required [:open-kyber-erp/entityId :open-kyber-erp/workerName :open-kyber-erp/routeNamespace :open-kyber-erp/language :open-kyber-erp/deployedAt :open-kyber-erp/healthy])
-    (:invariant "The ClojureScript appview worker must not implement any ERP command logic. It serves only as a page renderer and XRPC relay; all ERP state l")
-    (:meaning "governor"))
-
-  (class :open-kyber-erp/KotobaModule
-    (:extends [:kotoba/Resource])
-    (:implements [:open-kyber-erp/DomainGovernedArtifact])
-    (:primary-key :open-kyber-erp/entityId)
-    (:required [:open-kyber-erp/entityId :open-kyber-erp/moduleName :open-kyber-erp/sourcePath :open-kyber-erp/testCoverage :open-kyber-erp/migrated :open-kyber-erp/lastModifiedAt])
-    (:invariant "A kotoba TypeScript module is considered migrated only when its ClojureScript replacement passes the full vitest-equivalent test suite and i")
-    (:meaning "governor"))
+    (:required [:open-kyber-erp/entityId :open-kyber-erp/isicCode :open-kyber-erp/packName :open-kyber-erp/activated :open-kyber-erp/activatedAt :open-kyber-erp/chartOfAccountsCount])
+    (:invariant "For every LedgerPosting, totalDebit must equal totalCredit exactly (balanced=true). Unbalanced postings are rejected at assertion time.")
+    (:meaning "accounting"))
 
   (class :open-kyber-erp/WasmCoreArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:open-kyber-erp/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :open-kyber-erp/entityId)
-    (:required [:open-kyber-erp/entityId :open-kyber-erp/crateName :open-kyber-erp/witWorld :open-kyber-erp/buildSha :open-kyber-erp/binarySizeBytes :open-kyber-erp/builtAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The Rust-compiled WebAssembly core (kyber-erp-core) providing hot-path ERP primitives callable from ClojureScript via clojurewasm."))
+    (:required [:open-kyber-erp/entityId :open-kyber-erp/artifactDigest :open-kyber-erp/buildTimestamp :open-kyber-erp/moduleCount :open-kyber-erp/testPassRate :open-kyber-erp/deployed])
+    (:invariant "An IsicIndustryPack must be activated before any LedgerPosting can reference its chart of accounts. Activation is idempotent.")
+    (:meaning "governance"))
 
-  (relation :open-kyber-erp/postingBelongsToDatom
+  (class :open-kyber-erp/AppviewWorker
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-kyber-erp/entityId)
+    (:required [:open-kyber-erp/entityId :open-kyber-erp/workerName :open-kyber-erp/deployedAt :open-kyber-erp/runtimeVersion :open-kyber-erp/active])
+    (:invariant "A WasmCoreArtifact cannot be deployed to an AppviewWorker unless testPassRate equals 1.0 (all kotoba module tests passing).")
+    (:meaning "quality"))
+
+  (class :open-kyber-erp/LedgerPosting
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-kyber-erp/entityId)
+    (:required [:open-kyber-erp/entityId :open-kyber-erp/postingDate :open-kyber-erp/totalDebit :open-kyber-erp/totalCredit :open-kyber-erp/balanced :open-kyber-erp/currencyCode])
+    (:invariant "A KotobaModule's allTestsPassing flag must be re-evaluated after every source change; stale test results are invalid.")
+    (:meaning "quality"))
+
+  (class :open-kyber-erp/KotobaModule
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-kyber-erp/entityId)
+    (:required [:open-kyber-erp/entityId :open-kyber-erp/moduleName :open-kyber-erp/sourcePath :open-kyber-erp/testCount :open-kyber-erp/lastTestRun :open-kyber-erp/allTestsPassing])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single TypeScript module within the kotoba ERP library (e.g. accounting, inventory-ledger, tax, close), each with its own test suite and domain responsibility."))
+
+  (relation :open-kyber-erp/factBelongsToPack
+    (:from :open-kyber-erp/DatomFact)
+    (:to :open-kyber-erp/IsicIndustryPack)
+    (:foreign-key :open-kyber-erp/entityId))
+
+  (relation :open-kyber-erp/postingBelongsToFact
     (:from :open-kyber-erp/LedgerPosting)
     (:to :open-kyber-erp/DatomFact)
     (:foreign-key :open-kyber-erp/entityId))
 
-  (relation :open-kyber-erp/industryPackGovernsPosting
-    (:from :open-kyber-erp/IsicIndustryPack)
-    (:to :open-kyber-erp/LedgerPosting)
+  (relation :open-kyber-erp/artifactDeployedToWorker
+    (:from :open-kyber-erp/WasmCoreArtifact)
+    (:to :open-kyber-erp/AppviewWorker)
     (:foreign-key :open-kyber-erp/entityId))
 
-  (relation :open-kyber-erp/workerServesModule
-    (:from :open-kyber-erp/AppviewWorker)
-    (:to :open-kyber-erp/KotobaModule)
-    (:foreign-key :open-kyber-erp/entityId))
-
-  (relation :open-kyber-erp/moduleCallsWasmCore
+  (relation :open-kyber-erp/moduleCompiledIntoArtifact
     (:from :open-kyber-erp/KotobaModule)
     (:to :open-kyber-erp/WasmCoreArtifact)
     (:foreign-key :open-kyber-erp/entityId))
 
-  (relation :open-kyber-erp/wasmCoreBacksDatomLog
-    (:from :open-kyber-erp/WasmCoreArtifact)
-    (:to :open-kyber-erp/DatomFact)
+  (relation :open-kyber-erp/postingGovernedByPack
+    (:from :open-kyber-erp/LedgerPosting)
+    (:to :open-kyber-erp/IsicIndustryPack)
     (:foreign-key :open-kyber-erp/entityId))
 
-  (action :open-kyber-erp/assert-datom-fact
-    (:target :open-kyber-erp/DatomFact)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Assert a new EAVT fact into the kotoba Datom log. Corrections are modelled as new facts, never edits."))
+  (cross-relation :open-kyber-erp/openKyberErpToRepositoryAnchor
+    (:from :open-kyber-erp/DatomFact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :open-kyber-erp/repositoryAnchorId))
 
-  (action :open-kyber-erp/post-balanced-journal-entry
-    (:target :open-kyber-erp/LedgerPosting)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Create a new journal entry with paired debit/credit postings, enforcing exact-decimal balance."))
+  (cross-relation :open-kyber-erp/openKyberErpToCanonicalParent
+    (:from :open-kyber-erp/DatomFact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :open-kyber-erp/canonicalTargetId))
 
   (action :open-kyber-erp/activate-isic-industry-pack
     (:target :open-kyber-erp/IsicIndustryPack)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Activate an ISIC Rev.4/5 industry pack, applying its tailored chart of accounts to the tenant."))
+    (:meaning "Activates an ISIC industry pack for the tenant, applying its tailored chart of accounts and tax rules. Sets activated=true and records activatedAt."))
 
-  (action :open-kyber-erp/deploy-appview-worker
-    (:target :open-kyber-erp/AppviewWorker)
+  (action :open-kyber-erp/post-balanced-journal-entry
+    (:target :open-kyber-erp/LedgerPosting)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger a deployment of the ClojureScript appview worker to Cloudflare Workers."))
-
-  (action :open-kyber-erp/run-kotoba-module-tests
-    (:target :open-kyber-erp/KotobaModule)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Execute the vitest suite for a kotoba TypeScript module and update test coverage."))
+    (:meaning "Creates a new balanced double-entry posting in the GL. Validates that totalDebit equals totalCredit before asserting the fact into the Datom log."))
 
   (action :open-kyber-erp/build-wasm-core-artifact
     (:target :open-kyber-erp/WasmCoreArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Compile the Rust kyber-erp-core crate to WebAssembly and record the build metadata."))
+    (:meaning "Compiles the kotoba TypeScript ERP library into a WASM binary, runs the full module test suite, and records the artifact digest and test pass rate."))
+
+  (action :open-kyber-erp/deploy-appview-worker
+    (:target :open-kyber-erp/AppviewWorker)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys a new version of the ClojureScript appview worker to Cloudflare Workers, binding the latest WASM core artifact and setting egress posture."))
+
+  (action :open-kyber-erp/run-kotoba-module-tests
+    (:target :open-kyber-erp/KotobaModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the vitest test suite for a specific kotoba module and updates lastTestRun and allTestsPassing accordingly."))
+
+  (action :open-kyber-erp/assert-datom-fact
+    (:target :open-kyber-erp/DatomFact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Asserts a new EAVT fact into the kotoba Datom log. Facts are immutable — corrections are new assertions, never edits."))
 
 )

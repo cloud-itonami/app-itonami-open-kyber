@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { DatomFact } from './DatomFact.js';
 import type { LedgerPosting } from './LedgerPosting.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,36 +18,52 @@ import type {
 
 export namespace IsicIndustryPack {
   export type PropertyKeys =
-    | 'active'
-    | 'chartOfAccounts'
+    | 'activated'
+    | 'activatedAt'
+    | 'canonicalTargetId'
+    | 'chartOfAccountsCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isicCode'
-    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
     | 'packName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedPostings: LedgerPosting.ObjectSet;
+    readonly pack: $SingleLinkAccessor<DatomFact>;
+    readonly packRef5: $SingleLinkAccessor<LedgerPosting>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Active'
+     *   display name: 'Activated'
      */
-    readonly active: $PropType['boolean'] | undefined;
+    readonly activated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ChartOfAccounts'
+     *   display name: 'ActivatedAt'
      */
-    readonly chartOfAccounts: $PropType['string'] | undefined;
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChartOfAccountsCount'
+     */
+    readonly chartOfAccountsCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +103,21 @@ export namespace IsicIndustryPack {
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PackName'
      */
     readonly packName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface IsicIndustryPack extends $ObjectTypeDefinition {
     strictProps: IsicIndustryPack.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IsicIndustryPack';
-    description: 'An ISIC Rev.4/5 industry classification bundle that tailors the chart of accounts and reporting templates for a specific industry vertical.';
+    description: 'An ISIC Rev.4/Rev.5 industry classification pack that provides a tailored chart of accounts, tax rules, and APQC-aligned process categories for a specific industry vertical.';
     displayName: 'ISIC Industry Pack';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface IsicIndustryPack extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedPostings: $ObjectMetadata.Link<LedgerPosting, true>;
+      pack: $ObjectMetadata.Link<DatomFact, false>;
+      packRef5: $ObjectMetadata.Link<LedgerPosting, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +185,27 @@ export interface IsicIndustryPack extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Active'
+       *   display name: 'Activated'
        */
-      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      activated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ChartOfAccounts'
+       *   display name: 'ActivatedAt'
        */
-      chartOfAccounts: $PropertyDef<'string', 'nullable', 'single'>;
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChartOfAccountsCount'
+       */
+      chartOfAccountsCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +245,21 @@ export interface IsicIndustryPack extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PackName'
        */
       packName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

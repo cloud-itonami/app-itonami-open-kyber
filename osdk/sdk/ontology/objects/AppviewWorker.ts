@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaModule } from './KotobaModule.js';
+import type { WasmCoreArtifact } from './WasmCoreArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,38 @@ import type {
 
 export namespace AppviewWorker {
   export type PropertyKeys =
+    | 'active'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'healthy'
-    | 'language'
-    | 'routeNamespace'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'runtimeVersion'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerName';
 
   export interface Links {
-    readonly servedModules: KotobaModule.ObjectSet;
+    readonly worker: $SingleLinkAccessor<WasmCoreArtifact>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Active'
+     */
+    readonly active: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +88,21 @@ export namespace AppviewWorker {
     /**
      *   property status: active
      *
-     *   display name: 'Healthy'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly healthy: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Language'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly language: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteNamespace'
+     *   display name: 'RuntimeVersion'
      */
-    readonly routeNamespace: $PropType['string'] | undefined;
+    readonly runtimeVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface AppviewWorker extends $ObjectTypeDefinition {
     strictProps: AppviewWorker.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppviewWorker';
-    description: 'The ClojureScript Cloudflare Worker that serves the appview page and XRPC relay at kyb3rerp.etzhayyim.com.';
+    description: 'The Cloudflare Worker deployment that serves the open-kyber appview — a page and XRPC relay — built in ClojureScript per ADR-0001.';
     displayName: 'Appview Worker';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,30 @@ export interface AppviewWorker extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedModules: $ObjectMetadata.Link<KotobaModule, true>;
+      worker: $ObjectMetadata.Link<WasmCoreArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Active'
+       */
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +223,21 @@ export interface AppviewWorker extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Healthy'
+       *   display name: 'OntologyVerificationState'
        */
-      healthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Language'
+       *   display name: 'RepositoryAnchorId'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteNamespace'
+       *   display name: 'RuntimeVersion'
        */
-      routeNamespace: $PropertyDef<'string', 'nullable', 'single'>;
+      runtimeVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

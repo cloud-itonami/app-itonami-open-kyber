@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace postBalancedJournalEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accountCode: {
-      displayName: 'AccountCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     balanced: {
       displayName: 'Balanced';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,17 +29,11 @@ export namespace postBalancedJournalEntry {
       nullable: false;
       type: 'timestamp';
     };
-    creditAmount: {
-      displayName: 'CreditAmount';
+    currencyCode: {
+      displayName: 'CurrencyCode';
       multiplicity: false;
       nullable: true;
-      type: 'double';
-    };
-    debitAmount: {
-      displayName: 'DebitAmount';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -65,17 +59,35 @@ export namespace postBalancedJournalEntry {
       nullable: false;
       type: 'string';
     };
-    journalEntryId: {
-      displayName: 'JournalEntryId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    postedAt: {
-      displayName: 'PostedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    postingDate: {
+      displayName: 'PostingDate';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalCredit: {
+      displayName: 'TotalCredit';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    totalDebit: {
+      displayName: 'TotalDebit';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,18 +104,16 @@ export namespace postBalancedJournalEntry {
   };
 
   /**
-   * Create a new journal entry with paired debit/credit postings, enforcing exact-decimal balance.
+   * Creates a new balanced double-entry posting in the GL. Validates that totalDebit equals totalCredit before asserting the fact into the Datom log.
    */
   export interface Params {
-    readonly accountCode: ActionParam.PrimitiveType<'string'>;
-
     readonly balanced?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly creditAmount?: ActionParam.PrimitiveType<'double'> | null;
-
-    readonly debitAmount: ActionParam.PrimitiveType<'double'>;
+    readonly currencyCode?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,9 +123,15 @@ export namespace postBalancedJournalEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly journalEntryId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly postedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly postingDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalCredit: ActionParam.PrimitiveType<'double'>;
+
+    readonly totalDebit: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace postBalancedJournalEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new journal entry with paired debit/credit postings, enforcing exact-decimal balance.
+     * Creates a new balanced double-entry posting in the GL. Validates that totalDebit equals totalCredit before asserting the fact into the Datom log.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: postBalancedJournalEntry.Params,
@@ -140,30 +156,32 @@ export namespace postBalancedJournalEntry {
 }
 
 /**
- * Create a new journal entry with paired debit/credit postings, enforcing exact-decimal balance.
+ * Creates a new balanced double-entry posting in the GL. Validates that totalDebit equals totalCredit before asserting the fact into the Datom log.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} accountCode
  * @param {ActionParam.PrimitiveType<"boolean">} [balanced]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [creditAmount]
- * @param {ActionParam.PrimitiveType<"double">} debitAmount
+ * @param {ActionParam.PrimitiveType<"string">} [currencyCode]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} journalEntryId
- * @param {ActionParam.PrimitiveType<"timestamp">} [postedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} postingDate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} totalCredit
+ * @param {ActionParam.PrimitiveType<"double">} totalDebit
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface postBalancedJournalEntry extends ActionDefinition<postBalancedJournalEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'postBalancedJournalEntry';
-    description: 'Create a new journal entry with paired debit/credit postings, enforcing exact-decimal balance.';
+    description: 'Creates a new balanced double-entry posting in the GL. Validates that totalDebit equals totalCredit before asserting the fact into the Datom log.';
     displayName: 'Post Balanced Journal Entry';
     modifiedEntities: {
       LedgerPosting: {
